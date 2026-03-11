@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Quản Lý Ngân Hàng Câu Hỏi</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; }
+        .box { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a73e8; }
+        h2 { color: #333; border-bottom: 2px solid #1a73e8; padding-bottom: 5px; font-size: 18px; }
+        h3 { font-size: 16px; color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #1a73e8; color: white; }
+        input, select { padding: 6px; margin: 4px; }
+        
+        button { padding: 8px 12px; background-color: #1a73e8; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #1557b0; }
+        .danger { background-color: #dc3545; }
+        .success { background-color: #28a745; }
+        .warning { background-color: #ffc107; color: black; } /* Màu vàng cho nút Sửa */
+
+        .menu-dieu-huong { background-color: #333; padding: 10px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+        .menu-dieu-huong button { background-color: transparent; font-size: 16px; margin: 0 5px; border: 1px solid white; }
+        .menu-dieu-huong button:hover { background-color: white; color: #333; }
+        .khung-sua { border: 2px solid #ffc107; padding: 15px; border-radius: 8px; background-color: #fffdf2; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>HỆ THỐNG QUẢN LÝ NGÂN HÀNG CÂU HỎI</h1>
+    <div class="menu-dieu-huong">
+        <button onclick="chuyenTrang('trang-chu')">🏠 Trang Chủ</button>
+        <button onclick="chuyenTrang('trang-1')">1. Khối Kiến Thức</button>
+        <button onclick="chuyenTrang('trang-2')">2. Môn Học</button>
+        <button onclick="chuyenTrang('trang-3')">3. Câu Hỏi</button>
+        <button onclick="chuyenTrang('trang-4')">4. Đề Thi</button>
+    </div>
+
+    <div id="trang-chu" class="box">
+        <h2 style="text-align: center; border: none; font-size: 24px;">Chào mừng đến với Hệ thống Quản lý</h2>
+        <p style="text-align: center; font-size: 18px;">Hãy chọn các chức năng trên Menu màu đen để bắt đầu làm việc nhé!</p>
+    </div>
+    <div id="trang-1" class="box" style="display: none;">
+        <h2>1. Danh Mục Khối Kiến Thức</h2>
+        <input type="text" id="nhap-khoi" placeholder="Nhập tên khối (VD: Cơ sở)...">
+        <button onclick="themKhoiKienThuc()">Thêm Khối</button>
+        <p><b>Danh sách khối:</b> <span id="ds-khoi"></span></p>
+    </div>
+    <div id="trang-2" class="box" style="display: none;">
+        <h2>2. Danh Mục Môn Học</h2>
+        <input type="text" id="ma-mon" placeholder="Mã môn">
+        <input type="text" id="ten-mon" placeholder="Tên môn">
+        <input type="number" id="tin-chi" placeholder="Số tín chỉ">
+        <button onclick="themMonHoc()">Thêm Môn</button>
+        <table id="bang-mon-hoc"></table>
+    </div>
+    <div id="trang-3" class="box" style="display: none;">
+        <h2>3. Quản Lý Ngân Hàng Câu Hỏi</h2>
+        <h3>Thêm câu hỏi mới:</h3>
+        <input type="text" id="ch-ma" placeholder="Mã CH">
+        <select id="ch-mon"></select>
+        <select id="ch-khoi"></select>
+        <select id="ch-dokho">
+            <option value="Dễ">Dễ</option>
+            <option value="Trung bình">Trung bình</option>
+            <option value="Khó">Khó</option>
+            <option value="Rất khó">Rất khó</option>
+        </select>
+        <input type="text" id="ch-noidung" placeholder="Nội dung câu hỏi" style="width: 300px;">
+        <button onclick="themCauHoi()">Thêm Câu Hỏi</button>
+
+        <h3>Tìm kiếm câu hỏi:</h3>
+        Môn: <select id="tim-mon"><option value="Tất cả">Tất cả</option></select>
+        Khối: <select id="tim-khoi"><option value="Tất cả">Tất cả</option></select>
+        Độ khó: <select id="tim-dokho">
+            <option value="Tất cả">Tất cả</option>
+            <option value="Dễ">Dễ</option>
+            <option value="Trung bình">Trung bình</option>
+            <option value="Khó">Khó</option>
+            <option value="Rất khó">Rất khó</option>
+        </select>
+        <button onclick="timKiemCauHoi()" class="success">🔍 Tìm Kiếm</button>
+        <table id="bang-cau-hoi"></table>
+    </div>
+
+    <div id="trang-4" class="box" style="display: none;">
+        <h2>4. Quản Lý & Tạo Đề Thi</h2>
+        <div style="background: #f9f9f9; padding: 10px; border: 1px dashed #ccc;">
+            <h3>Bước 1: Lập cấu trúc đề thi</h3>
+            <select id="dt-mon"></select>
+            <select id="dt-khoi"></select>
+            <select id="dt-dokho">
+                <option value="Dễ">Dễ</option>
+                <option value="Trung bình">Trung bình</option>
+                <option value="Khó">Khó</option>
+                <option value="Rất khó">Rất khó</option>
+            </select>
+            <input type="number" id="dt-soluong" placeholder="Số lượng" style="width: 80px;" min="1">
+            <button onclick="themVaoCauTruc()">Thêm yêu cầu</button>
+
+            <ul id="danh-sach-cau-truc"></ul>
+            <button onclick="luuCauTruc()" class="success">💾 Lưu Cấu Trúc</button>
+            <button onclick="taoDeThiTuCauTruc()">⚡ TẠO ĐỀ THI NGAY</button>
+        </div>
+
+        <div id="vung-hien-thi-de-thi" style="display: none; margin-top: 20px;">
+            <h3 style="color: green;">Đề thi vừa tạo thành công!</h3>
+            <ul id="noi-dung-de-thi"></ul>
+            Tên đề thi: <input type="text" id="ten-de-thi" placeholder="Nhập tên để lưu...">
+            <button onclick="luuDeThi()" class="success">Lưu Đề Thi Này</button>
+        </div>
+
+        <hr>
+        <h3>Kho Đề Thi Đã Lưu:</h3>
+        <ul id="kho-de-thi"></ul>
+        <div id="vung-sua-de" class="khung-sua" style="display: none;">
+            <h3 style="margin-top:0; color: #d39e00;">✏️ Chỉnh Sửa Đề Thi</h3>
+            Tên đề thi: <input type="text" id="sua-ten-de" style="width: 200px;">
+            
+            <p><b>Danh sách câu hỏi trong đề:</b></p>
+            <ul id="sua-noi-dung-de"></ul>
+            
+            <button onclick="luuCapNhatDeThi()" class="success">Lưu Cập Nhật</button>
+            <button onclick="dongKhuVucSua()" class="danger">Hủy (Đóng)</button>
+        </div>
+
+    </div>
+
+</div>
+<script>
+    function chuyenTrang(tenTrangCanMo) {
+        document.getElementById("trang-chu").style.display = "none";
+        document.getElementById("trang-1").style.display = "none";
+        document.getElementById("trang-2").style.display = "none";
+        document.getElementById("trang-3").style.display = "none";
+        document.getElementById("trang-4").style.display = "none";
+        document.getElementById(tenTrangCanMo).style.display = "block";
+    }
+
+    let mangKhoi = ["Tổng quan", "Chuyên sâu"];
+    let mangMon = [
+        { ma: "INT1", ten: "Lập trình Web", tinChi: 3 },
+        { ma: "MAT1", ten: "Toán Cao Cấp", tinChi: 2 }
+    ];
+    let mangCauHoi = [
+        { ma: "CH1", mon: "Lập trình Web", khoi: "Tổng quan", doKho: "Dễ", noiDung: "Thẻ p dùng làm gì?" },
+        { ma: "CH2", mon: "Lập trình Web", khoi: "Tổng quan", doKho: "Dễ", noiDung: "Thẻ a dùng làm gì?" },
+        { ma: "CH3", mon: "Lập trình Web", khoi: "Chuyên sâu", doKho: "Khó", noiDung: "Giải thích cơ chế Event Loop?" },
+        { ma: "CH4", mon: "Toán Cao Cấp", khoi: "Tổng quan", doKho: "Trung bình", noiDung: "Tính tích phân của x?" }
+    ];
+    let cauTrucTamThoi = []; 
+    let khoCauTrucDaLuu = []; 
+    let deThiVuaTao = []; 
+    let khoDeThiDaLuu = []; 
+    let viTriDeDangSua = -1; 
+
+    function capNhatGiaoDien() {
+        document.getElementById("ds-khoi").innerHTML = mangKhoi.join(", ");
+        let bangMon = "<tr><th>Mã Môn</th><th>Tên Môn</th><th>Tín Chỉ</th></tr>";
+        for (let i = 0; i < mangMon.length; i++) {
+            bangMon += "<tr><td>" + mangMon[i].ma + "</td><td>" + mangMon[i].ten + "</td><td>" + mangMon[i].tinChi + "</td></tr>";
+        }
+        document.getElementById("bang-mon-hoc").innerHTML = bangMon;
+
+        let tuyChonMon = "";
+        let tuyChonMonTimKiem = "<option value='Tất cả'>Tất cả</option>";
+        for (let i = 0; i < mangMon.length; i++) {
+            tuyChonMon += "<option value='" + mangMon[i].ten + "'>" + mangMon[i].ten + "</option>";
+            tuyChonMonTimKiem += "<option value='" + mangMon[i].ten + "'>" + mangMon[i].ten + "</option>";
+        }
+        document.getElementById("ch-mon").innerHTML = tuyChonMon;
+        document.getElementById("tim-mon").innerHTML = tuyChonMonTimKiem;
+        document.getElementById("dt-mon").innerHTML = tuyChonMon;
+
+        let tuyChonKhoi = "";
+        let tuyChonKhoiTimKiem = "<option value='Tất cả'>Tất cả</option>";
+        for (let i = 0; i < mangKhoi.length; i++) {
+            tuyChonKhoi += "<option value='" + mangKhoi[i] + "'>" + mangKhoi[i] + "</option>";
+            tuyChonKhoiTimKiem += "<option value='" + mangKhoi[i] + "'>" + mangKhoi[i] + "</option>";
+        }
+        document.getElementById("ch-khoi").innerHTML = tuyChonKhoi;
+        document.getElementById("tim-khoi").innerHTML = tuyChonKhoiTimKiem;
+        document.getElementById("dt-khoi").innerHTML = tuyChonKhoi;
+
+        hienThiBangCauHoi(mangCauHoi);
+    }
+
+    function themKhoiKienThuc() {
+        mangKhoi.push(document.getElementById("nhap-khoi").value); 
+        capNhatGiaoDien();
+        document.getElementById("nhap-khoi").value = "";
+    }
+
+    function themMonHoc() {
+        mangMon.push({ 
+            ma: document.getElementById("ma-mon").value, 
+            ten: document.getElementById("ten-mon").value, 
+            tinChi: document.getElementById("tin-chi").value 
+        });
+        capNhatGiaoDien();
+    }
+
+    function themCauHoi() {
+        mangCauHoi.push({ 
+            ma: document.getElementById("ch-ma").value, 
+            mon: document.getElementById("ch-mon").value, 
+            khoi: document.getElementById("ch-khoi").value, 
+            doKho: document.getElementById("ch-dokho").value, 
+            noiDung: document.getElementById("ch-noidung").value 
+        });
+        hienThiBangCauHoi(mangCauHoi); 
+        alert("Đã thêm câu hỏi thành công!");
+    }
+
+    function hienThiBangCauHoi(danhSachInRa) {
+        let html = "<tr><th>Mã CH</th><th>Môn</th><th>Khối</th><th>Độ Khó</th><th>Nội Dung</th></tr>";
+        for (let i = 0; i < danhSachInRa.length; i++) {
+            let ch = danhSachInRa[i];
+            html += "<tr><td>" + ch.ma + "</td><td>" + ch.mon + "</td><td>" + ch.khoi + "</td><td>" + ch.doKho + "</td><td>" + ch.noiDung + "</td></tr>";
+        }
+        document.getElementById("bang-cau-hoi").innerHTML = html;
+    }
+
+    function timKiemCauHoi() {
+        let monTim = document.getElementById("tim-mon").value;
+        let khoiTim = document.getElementById("tim-khoi").value;
+        let dkTim = document.getElementById("tim-dokho").value;
+        let ketQua = []; 
+        for (let i = 0; i < mangCauHoi.length; i++) {
+            let ch = mangCauHoi[i];
+            if ((monTim == "Tất cả" || ch.mon == monTim) && (khoiTim == "Tất cả" || ch.khoi == khoiTim) && (dkTim == "Tất cả" || ch.doKho == dkTim)) {
+                ketQua.push(ch);
+            }
+        }
+        hienThiBangCauHoi(ketQua); 
+    }
+
+    function themVaoCauTruc() {
+        let mon = document.getElementById("dt-mon").value;
+        let khoi = document.getElementById("dt-khoi").value;
+        let dokho = document.getElementById("dt-dokho").value;
+        let soluong = document.getElementById("dt-soluong").value;
+        cauTrucTamThoi.push({ mon: mon, khoi: khoi, doKho: dokho, soLuong: parseInt(soluong) });
+        document.getElementById("danh-sach-cau-truc").innerHTML += "<li>Môn: " + mon + " | Khối: " + khoi + " | Độ khó: " + dokho + " | Cần: " + soluong + " câu</li>";
+    }
+
+    function luuCauTruc() {
+        khoCauTrucDaLuu.push(cauTrucTamThoi);
+        alert("Đã lưu cấu trúc đề thi thành công!");
+    }
+
+    function taoDeThiTuCauTruc() {
+        if (cauTrucTamThoi.length == 0) { alert("Chưa có yêu cầu nào!"); return; }
+        deThiVuaTao = []; 
+        let coLoi = false;
+
+        for (let i = 0; i < cauTrucTamThoi.length; i++) {
+            let quyTac = cauTrucTamThoi[i];
+            let cauHoiPhuHop = []; 
+            for (let j = 0; j < mangCauHoi.length; j++) {
+                if (mangCauHoi[j].mon == quyTac.mon && mangCauHoi[j].khoi == quyTac.khoi && mangCauHoi[j].doKho == quyTac.doKho) {
+                    cauHoiPhuHop.push(mangCauHoi[j]);
+                }
+            }
+            if (cauHoiPhuHop.length < quyTac.soLuong) {
+                alert("LỖI THIẾU CÂU HỎI: Môn " + quyTac.mon + ", Khối " + quyTac.khoi + ", Độ khó " + quyTac.doKho + " chỉ có " + cauHoiPhuHop.length + " câu.");
+                coLoi = true; break; 
+            } else {
+                for (let k = 0; k < quyTac.soLuong; k++) { deThiVuaTao.push(cauHoiPhuHop[k]); }
+            }
+        }
+        if (coLoi == false) {
+            document.getElementById("vung-hien-thi-de-thi").style.display = "block";
+            let htmlDeThi = "";
+            for (let m = 0; m < deThiVuaTao.length; m++) {
+                htmlDeThi += "<li>" + deThiVuaTao[m].noiDung + "</li>";
+            }
+            document.getElementById("noi-dung-de-thi").innerHTML = htmlDeThi;
+        }
+    }
+    function veLaiDanhSachDeThiDaLuu() {
+        let html = "";
+        for (let i = 0; i < khoDeThiDaLuu.length; i++) {
+            let de = khoDeThiDaLuu[i];
+            html += "<li style='margin-bottom: 8px;'><b>" + de.tenDe + "</b> (" + de.danhSachCauHoi.length + " câu) ";
+            html += " <button class='warning' onclick='xemVaSuaDeThi(" + i + ")'>👁️ Xem & Sửa</button></li>";
+        }
+        document.getElementById("kho-de-thi").innerHTML = html;
+    }
+    function luuDeThi() {
+        let ten = document.getElementById("ten-de-thi").value;
+        if(ten == "") { alert("Vui lòng nhập tên đề thi!"); return; }
+        khoDeThiDaLuu.push({ tenDe: ten, danhSachCauHoi: deThiVuaTao });
+        veLaiDanhSachDeThiDaLuu();
+        
+        alert("Lưu đề thi thành công!");
+        document.getElementById("vung-hien-thi-de-thi").style.display = "none";
+        document.getElementById("danh-sach-cau-truc").innerHTML = "";
+        cauTrucTamThoi = [];
+    }
+    function xemVaSuaDeThi(viTri) {
+        viTriDeDangSua = viTri; 
+        let deDangChon = khoDeThiDaLuu[viTri]; 
+
+        document.getElementById("sua-ten-de").value = deDangChon.tenDe;
+        let htmlCauHoi = "";
+        for (let i = 0; i < deDangChon.danhSachCauHoi.length; i++) {
+            let cauHoi = deDangChon.danhSachCauHoi[i];
+            htmlCauHoi += "<li style='margin-bottom: 5px;'>" + cauHoi.noiDung + " ";
+            htmlCauHoi += "<button class='danger' style='padding: 2px 5px;' onclick='xoaCauHoiKhoiDe(" + i + ")'>❌ Xóa câu này</button></li>";
+        }
+        document.getElementById("sua-noi-dung-de").innerHTML = htmlCauHoi;
+        document.getElementById("vung-sua-de").style.display = "block";
+    }
+    function xoaCauHoiKhoiDe(viTriCauHoi) {
+        khoDeThiDaLuu[viTriDeDangSua].danhSachCauHoi.splice(viTriCauHoi, 1);
+        xemVaSuaDeThi(viTriDeDangSua); 
+    }
+    function luuCapNhatDeThi() {
+       
+        let tenMoi = document.getElementById("sua-ten-de").value;
+        khoDeThiDaLuu[viTriDeDangSua].tenDe = tenMoi;
+        veLaiDanhSachDeThiDaLuu();
+        dongKhuVucSua();
+        alert("Đã cập nhật đề thi thành công!");
+    }
+    function dongKhuVucSua() {
+        document.getElementById("vung-sua-de").style.display = "none";
+    }
+
+    capNhatGiaoDien();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Trò chơi Oẳn Tù Tì</title>
+    <style>
+        body {
+            text-align: center; 
+            font-family: Arial;
+        }
+        button {
+            font-size: 20px;
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        #khung-lich-su {
+            margin-top: 30px;
+            border: 1px solid black;
+            padding: 10px;
+            width: 50%;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Trò Chơi Oẳn Tù Tì</h1>
+    <p>Hãy chọn Kéo, Búa hoặc Bao:</p>
+    <button onclick="choiGame('Kéo')">✌️ Kéo</button>
+    <button onclick="choiGame('Búa')">✊ Búa</button>
+    <button onclick="choiGame('Bao')">🖐️ Bao</button>
+    <h2 id="ket-qua-van-nay" style="color: red;">Chưa chơi ván nào!</h2>
+    <div id="khung-lich-su">
+        <h3>Lịch sử đấu:</h3>
+        <div id="danh-sach-lich-su"></div>
+    </div>
+    <script>
+
+        function choiGame(nguoiChon) {
+            let soNgauNhien = Math.floor(Math.random() * 3);
+            let mayTinhChon = "";
+
+            if (soNgauNhien == 0) {
+                mayTinhChon = "Kéo";
+            } else if (soNgauNhien == 1) {
+                mayTinhChon = "Búa";
+            } else {
+                mayTinhChon = "Bao";
+            }
+            let ketQua = ""; 
+
+            if (nguoiChon == mayTinhChon) {
+                ketQua = "Hòa nhau";
+            } 
+            else if (nguoiChon == "Kéo" && mayTinhChon == "Bao") {
+                ketQua = "Bạn Thắng";
+            } 
+            else if (nguoiChon == "Búa" && mayTinhChon == "Kéo") {
+                ketQua = "Bạn Thắng";
+            } 
+            else if (nguoiChon == "Bao" && mayTinhChon == "Búa") {
+                ketQua = "Bạn Thắng";
+            } 
+            else {
+                ketQua = "Máy Thắng";
+            }
+
+            let thongBao = "Bạn chọn: " + nguoiChon + " | Máy chọn: " + mayTinhChon + " => " + ketQua;
+            document.getElementById("ket-qua-van-nay").innerHTML = thongBao;
+            let dongLichSu = "<p>" + "Bạn: " + nguoiChon + " - Máy: " + mayTinhChon + " -> Kết quả: " + ketQua + "</p>";
+            document.getElementById("danh-sach-lich-su").innerHTML += dongLichSu;
+        }
+    </script>
+
+</body>
+</html>
